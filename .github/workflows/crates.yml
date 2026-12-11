@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "upstream tag to build, e.g. rust-v0.175.0 (empty = every new tag)"
-        required: false
+        description: "upstream tag to build, e.g. rust-v0.175.0"
+        required: true
 
 jobs:
   sync-mirror:
@@ -14,13 +14,13 @@ jobs:
       - name: Check tag
         env:
           TAG: ${{ inputs.tag }}
-        run: '[[ $TAG =~ ^[A-Za-z0-9._+/-]*$ ]]'
+        run: '[[ $TAG =~ ^[A-Za-z0-9._+/-]+$ ]]'
       - name: Update mirror
-        uses: projg2/crate-dist-mirror-action@v2
+        uses: gentoo-zh-drafts/crate-dist-mirror-action@e2d5677d5db8792db488f5cc09159fc9e40dfef9 # v2
         with:
           ssh-private-key: ${{ secrets.ssh_key }}
           directories: codex-rs/cli
-          tag-filter: ${{ inputs.tag || '*' }}
+          tag-filter: ${{ inputs.tag }}
           # Temporary: patched pycargoebuild for microsoft/mxc's mxc-sdk, see
           # .github/actions/crate-dist/action.yml.
           crate-dist-action: gentoo-zh-drafts/codex/.github/actions/crate-dist@crate-dist
